@@ -7,6 +7,7 @@ from typing import (
 
 from rocrate.model.computationalworkflow import (
     ComputationalWorkflow,
+    MainComputationalWorkflow,
     WorkflowDescription,
 )
 from rocrate.model.contextentity import ContextEntity
@@ -211,9 +212,16 @@ class WorkflowRunCrateProfileBuilder:
 
         if os.path.exists(workflows_directory):
             for filename in os.listdir(workflows_directory):
+                # Skip files with certain extensions
+                if filename.lower().endswith((".png", ".jpg", ".jpeg", ".svg", ".html")):
+                    continue
                 is_main_wf = filename.endswith(".gxwf.yml")
-                is_computational_wf = not filename.endswith(".cwl")
-                workflow_cls = ComputationalWorkflow if is_computational_wf else WorkflowDescription
+                is_abstract_cwl = filename.endswith(".abstract.cwl")
+                workflow_cls = (
+                    MainComputationalWorkflow
+                    if is_main_wf
+                    else (WorkflowDescription if is_abstract_cwl else ComputationalWorkflow)
+                )
                 lang = "galaxy" if not filename.endswith(".cwl") else "cwl"
                 dest_path = os.path.join("workflows", filename)
 
